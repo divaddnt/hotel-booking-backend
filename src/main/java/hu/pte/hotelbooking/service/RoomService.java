@@ -46,50 +46,15 @@ public class RoomService {
         if (room.getStatus() == null) {
             room.setStatus("AVAILABLE");
         }
-        if (room.getPricePerNight() == null || room.getPricePerNight().compareTo(BigDecimal.ZERO) <= 0) {
-            throw new InvalidRequestException("Price per night must be greater than 0!");
-        }
+        validateRoom(room);
         return repo.save(room);
     }
 
-    /*
-    public void addRoom (Room room) {
-        /// if room status return to nothing(null) we set it to available
-        if (room.getStatus() == null) {
-            room.setStatus("AVAILABLE");
-        }
-        
-        //// if the room's price is missing (nonexistence) or it is 0 or smaller, we straw an exception 
-        if (room.getPricePerNight() == null || room.getPricePerNight().compareTo(BigDecimal.ZERO) <= 0) {
-            throw new InvalidRequestException("Price per night must be greater than 0");
-        }
     
-    /// store a procedure called addroom to add our room
-    StoredProcedureQuery spq = em.createStoredProcedureQuery("addRoom");
-    
-    /// telling java what it needs as input
-    spq.registerStoredProcedureParameter("roomNumberIN", String.class, ParameterMode.IN);
-    spq.registerStoredProcedureParameter("roomTypeIN", String.class, ParameterMode.IN);
-    spq.registerStoredProcedureParameter("pricePerNightIN", BigDecimal.class, ParameterMode.IN);
-    spq.registerStoredProcedureParameter("capacityIN", Integer.class, ParameterMode.IN);
-    spq.registerStoredProcedureParameter("floorIN", Integer.class, ParameterMode.IN);
-    spq.registerStoredProcedureParameter("statusIN", String.class, ParameterMode.IN);
-    
-    
-    /// set the value to the database 
-    spq.setParameter("roomNumberIN", room.getRoomNumber());
-    spq.setParameter("roomTypeIN", room.getRoomType());
-    spq.setParameter("pricePerNightIN", room.getPricePerNight());
-    spq.setParameter("capacityIN", room.getCapacity());
-    spq.setParameter("floorIN", room.getFloor());
-    spq.setParameter("statusIN", room.getStatus());
-
-    spq.execute();
-        
-    } */
 
     public Room updateRoomJPA(Long id, Room room) {
-        Room existing = getRoomByIdJPA(id); // find the existed room using id 
+        Room existing = getRoomByIdJPA(id); // find the existed room using id \
+        validateRoom(room);
 
         /// update the room number if it need changes
     existing.setRoomNumber(room.getRoomNumber());
@@ -151,5 +116,21 @@ public class RoomService {
 
         /// return the list of matching rooms
         return result;
+    }
+    
+    /// checks used by both add and edit
+    private void validateRoom(Room room) {
+        /// the price must exist and be greater than 0
+        if (room.getPricePerNight() == null || room.getPricePerNight().compareTo(BigDecimal.ZERO) <= 0) {
+            throw new InvalidRequestException("Price per night must be greater than 0!");
+        }
+        /// the room type must be one of the 3 types
+        if (!List.of("SINGLE", "DOUBLE", "SUITE").contains(room.getRoomType())) {
+            throw new InvalidRequestException("Room type must be SINGLE, DOUBLE or SUITE!");
+        }
+        /// the status must be one of the 2 statuses
+        if (!List.of("AVAILABLE", "MAINTENANCE").contains(room.getStatus())) {
+            throw new InvalidRequestException("Status must be AVAILABLE or MAINTENANCE!");
+        }
     }
 }
