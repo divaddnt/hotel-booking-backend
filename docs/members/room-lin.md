@@ -35,5 +35,5 @@
 
 ## Problems I solved
 - I often get errors by placing a new method in another. Meaning i started a new project without exiting which often flags my code as an error that took me a few minutes to figure out the small problem. I solved it by checking where the previous method ended and closing it with `}` before starting the new one.
-
 - I had to deal with multiple error messages on the side bar because somehow NetBeans on Mac doesn’t automatically suggest the correct import upon typing the methods/keywords. Therefore, I have to constantly and manually import one by one. I solved it by reading each error message and adding the missing import myself via the side bar.
+- I also had to find ways to solve conflicts within github whenever i tried to push origin. 
